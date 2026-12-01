@@ -136,6 +136,12 @@ document.querySelector(".board").addEventListener("click", (e) => {
   } 
     location.href = "detail.html?id=" + id;
 });
+
+document.getElementById("clearLiked").addEventListener("click", () => {
+  liked.splice(0, liked.length);
+  saveLiked(liked);
+  refresh();
+});
 // TODO 필수 3: #2의 sortBy와 #3의 getView로 정렬 2가지 이상(검색 결과에도 적용)
 // TODO 필수 5: #3의 찜(보드 클릭 리스너 하나)을 loadLiked, saveLiked와 영화 id로 옮기고 찜 모두 지우기 버튼
 
