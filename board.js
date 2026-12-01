@@ -77,6 +77,25 @@ function renderCards(list) {
   }
 }
 
+function sortBy(list, key, desc = false) {
+  const copy = list.slice();
+  copy.sort((a, b) => {
+    let cmp = 0;
+    if (typeof a[key] === "number" && typeof b[key] === "number") {
+      cmp = a[key] - b[key];
+    } else {
+      cmp = String(a[key] || "").localeCompare(String(b[key] || ""), "ko");
+    }
+    return desc ? -cmp : cmp;
+  });
+  return copy;
+}
+
+function getView() {
+  const key = document.getElementById("sort").value;
+  return sortBy(movies, key, key !== "title");
+}
+
 function getView() {
   const key = document.getElementById("sort").value;
   return sortBy(movies, key, key !== "title");
@@ -88,23 +107,9 @@ function refresh() {
 
 document.getElementById("sort").addEventListener("change", refresh);
 // 카드 전체가 상세로 가는 링크(detail.html?id=영화번호).
-// ♥ 버튼은 이 링크 안에 넣지 말고, #3처럼 <article> 카드와 location.href로 바꾼 뒤에 넣습니다
-html += `
-      <a class="card" href="detail.html?id=${m.id}">
-        ${poster}
-        <span class="badge">${rating}</span>
-        <h2>${escapeHTML(m.title)}</h2>
-        <p class="year">${m.year || "개봉일 미정"}</p>
-      </a>`;
-
-board.innerHTML = html;
-if (list.length === 0) {
-  setState(board, "empty", "조건에 맞는 영화가 없습니다.");
-}
-
-
+// ♥ 버튼은 이 링크 안에 넣지 말고, #3처럼 <article> 카드와 location.href로 바꾼 뒤에 넣습니다 
 // TODO 필수 2: 검색창에서 Enter를 치면 tmdbUrl("search/movie", { query: 검색어 })로 다시 불러와 그리기
-document.getElementById("search").addEventListener("keydown", (e) => {
+document.getElementById("q").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const keyword = e.target.value.trim();
   if(keyword === "") {
@@ -112,6 +117,24 @@ document.getElementById("search").addEventListener("keydown", (e) => {
   } else {
     loadSearch(keyword);
   }
+});
+
+document.querySelector(".board").addEventListener("click", (e) => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+  const id = Number(card.getAttribute("data-id"));
+  if (e.target.closest(".like")) {
+    const i = liked.indexOf(id);
+    if (i === -1) {
+      liked.push(id);
+    } else {
+      liked.splice(i, 1);
+    }
+    saveLiked(liked);
+    refresh();
+    return;
+  } 
+    location.href = "detail.html?id=" + id;
 });
 // TODO 필수 3: #2의 sortBy와 #3의 getView로 정렬 2가지 이상(검색 결과에도 적용)
 // TODO 필수 5: #3의 찜(보드 클릭 리스너 하나)을 loadLiked, saveLiked와 영화 id로 옮기고 찜 모두 지우기 버튼
