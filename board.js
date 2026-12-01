@@ -33,7 +33,6 @@ async function loadSearch(keyword) {
   }
 }
 
-// TODO 필수 1: 이 renderCards를 #3의 renderCards로 바꾸기(평점 배지, 대체 표지, ♥ 버튼. 맨 아래 바꿔야 하는 4 곳)
 // renderCards : 영화 배열 ⇒ 보드에 간단한 카드를 그림(반환값 없음). #3의 renderCards로 바꿀 자리입니다
 function renderCards(list) {
   const board = document.querySelector(".board");
@@ -106,9 +105,7 @@ function refresh() {
 }
 
 document.getElementById("sort").addEventListener("change", refresh);
-// 카드 전체가 상세로 가는 링크(detail.html?id=영화번호).
 // ♥ 버튼은 이 링크 안에 넣지 말고, #3처럼 <article> 카드와 location.href로 바꾼 뒤에 넣습니다 
-// TODO 필수 2: 검색창에서 Enter를 치면 tmdbUrl("search/movie", { query: 검색어 })로 다시 불러와 그리기
 document.getElementById("q").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const keyword = e.target.value.trim();
@@ -142,8 +139,6 @@ document.getElementById("clearLiked").addEventListener("click", () => {
   saveLiked(liked);
   refresh();
 });
-// TODO 필수 3: #2의 sortBy와 #3의 getView로 정렬 2가지 이상(검색 결과에도 적용)
-// TODO 필수 5: #3의 찜(보드 클릭 리스너 하나)을 loadLiked, saveLiked와 영화 id로 옮기고 찜 모두 지우기 버튼
 
 /* 과제 #3 코드를 재사용할 때, 바꿔야 하는 4 곳(STARTER.md 7절과 같음)
    1. 데이터: movies 대신 data.results.map(toMovie)로 만든 배열

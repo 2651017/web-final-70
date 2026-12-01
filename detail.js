@@ -47,8 +47,6 @@ async function loadDetail() {
         <p class="meta">상영시간 ${runtime}</p>
         <p>${escapeHTML(movie.overview)}</p>
       </div>`;
-    // TODO 필수 4: 목록에 없던 정보 2개 이상을 여기에(장르, 상영시간 등). 응답 data의 genres, runtime, tagline 등을 씁니다
-
   } catch (err) {
     setState(detail, "error", "영화 정보를 불러오지 못했습니다(" + err.message + ")");
   }
