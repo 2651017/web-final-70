@@ -73,7 +73,7 @@ async function findPoster(m) {
   const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
   //  2. 고르기: 응답 data.results의 첫 결과에서 poster_path를 꺼냅니다.
   for (const r of data.results) {
-    const data = r.result_data || "";
+    const data = r.release_date || "";
     if (data.slice(0, 4) === m.openDt.slice(0, 4)) {
       return r.poster_path || null;
     }
@@ -85,7 +85,7 @@ async function findPoster(m) {
 }
 
 async function matchPosters(movies) {
-  const boxes = document.querySelectorAll(".bo-item");
+  const boxes = document.querySelectorAll(".bo-poster");
   let i = 0;
   for (const m of movies){
     const path = await findPoster(m);
