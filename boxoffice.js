@@ -62,12 +62,26 @@ function changeText(m) {
   return "-";
 }
 
-/* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
-   1. 찾기: 영화명으로 TMDB를 검색합니다. fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }))
-   2. 고르기: 응답 data.results의 첫 결과에서 poster_path를 꺼냅니다.
-   3. 확인: 개봉 연도가 같은지 봅니다(m.openDt.slice(0, 4)와 release_date.slice(0, 4)). 다르면 다음 결과를 보거나 포기합니다.
-   4. 넣기: 찾으면 그 영화의 .bo-poster 안을 <img class="poster" src="posterUrl(poster_path, "w342")">로 바꾸고,
-      못 찾으면(0건, poster_path가 null, 오류) 대체 표지를 그대로 둡니다.
-   주의: 영화가 10편이라 TMDB 요청도 10번입니다. for...of 안에서 한 편씩 await해도 됩니다
-   (Promise.all로 한꺼번에 하는 방법은 수업 밖 문법이라 쓰면 출처 주석).
-   샘플 모드에서는 가상 영화라 포스터가 없어 모두 대체 표지로 남습니다(키를 넣으면 실제 포스터). */
+// TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
+async function findPoster(m) {
+  try{
+  //  1. 찾기: 영화명으로 TMDB를 검색합니다. fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }))
+  const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
+  //  2. 고르기: 응답 data.results의 첫 결과에서 poster_path를 꺼냅니다.
+  for (const r of data.results) {
+    const data = r.result_data || "";
+    if (data.slice(0, 4) === m.openDt.slice(0, 4)) {
+      return r.poster_path || null;
+    }
+  }
+  return null;
+  } catch (err) {
+    return null;
+  }
+}
+  //  3. 확인: 개봉 연도가 같은지 봅니다(m.openDt.slice(0, 4)와 release_date.slice(0, 4)). 다르면 다음 결과를 보거나 포기합니다.
+  //  4. 넣기: 찾으면 그 영화의 .bo-poster 안을 <img class="poster" src="posterUrl(poster_path, "w342")">로 바꾸고,
+  //     못 찾으면(0건, poster_path가 null, 오류) 대체 표지를 그대로 둡니다.
+  //  주의: 영화가 10편이라 TMDB 요청도 10번입니다. for...of 안에서 한 편씩 await해도 됩니다
+  //  (Promise.all로 한꺼번에 하는 방법은 수업 밖 문법이라 쓰면 출처 주석).
+  //  샘플 모드에서는 가상 영화라 포스터가 없어 모두 대체 표지로 남습니다(키를 넣으면 실제 포스터). */
