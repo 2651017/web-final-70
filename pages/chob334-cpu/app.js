@@ -1,9 +1,8 @@
 /* 페이지: 자리요(pages/chob334-cpu/index.html)   만든 사람: 김경빈(chob334-cpu)
-   맡은 기능: 플러스원 페이지(쓰는 API: 대전광역시_주차장조회서비스, DATA_GO_KR_KEY)
-   수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
-   생성형 AI 사용 기록: 없음 / 있으면 내 사이트 README.md의 생성형 AI 사용 내역에 */
+   맡은 기능: 플러스원 페이지(쓰는 API: 대전광역시_주차장조회서비스, Parking_KEY)
+   수업 밖 문법: 없음
+   생성형 AI 사용 기록: 있음(내 사이트 README.md의 생성형 AI 사용 내역에 기록) */
 
-// app.js : 키가 필요한 API를 불러와 결과 칸에 넣기(4단계). 주석을 따라 여러분이 채웁니다
 const map = L.map("map").setView([36.3504, 127.3845], 12); // 초기 좌표: 대전광역시청 근처
 L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
   attribution: "© Google"
@@ -15,7 +14,7 @@ let lastLon = null;
 
 async function findParking(lat, lon) {
   const result = document.getElementById("result");
-  const key = getKey("Parking_KEY");   // 내 폴더 keys.js의 키(내 API의 키 이름으로 바꿈. 대문자와 밑줄, _KEY로 끝냄)
+  const key = getKey("Parking_KEY");
   if (key === "") {
     setState(result, "error", "이 폴더의 keys.js에 Parking_KEY가 없습니다");
     return;
@@ -32,21 +31,25 @@ async function findParking(lat, lon) {
       "https://apis.data.go.kr/6300000/GetPakpListService1/getPakpList1?serviceKey=" +
       key +
       "&pageNo=1&numOfRows=500&type=json";
-    // 2. 불러오기: const data = await fetchJSON(url);  (XML만 주는 API는 fetchXML(url, "item"))
+
+    // 2. 불러오기
     const data = await fetchJSON(url);
     console.log("주차장 API 응답:", data);
 
+    // API가 오류 코드(header.resultCode !== "00")를 반환했는지 확인
     const header = data.response && data.response.header;
     if (header && header.resultCode && header.resultCode !== "00") {
       result.innerHTML = "";
       setState(result, "error", "API 오류: " + (header.resultMsg || header.resultCode));
       return;
     }
-    // 3. 응답 경로 찾기: console.log(data)로 펼쳐 보며 화면에 쓸 값의 경로를 찾습니다(예: data.response.body.items.item).
-    const body = data.response && data.response.body;
+
+    // 3. 응답 경로 찾기 및 거리 계산
+    const body = (data.response && data.response.body) || data.body || data;
     const rawItems = (body && body.items && (body.items.item || body.items)) || body.item || [];
     const items = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
     console.log("추출된 주차장 목록:", items);
+
     const list = [];
     for (const p of items) {
       if (onlyFree && p.parkingchrgeInfo !== "무료") continue;
@@ -60,24 +63,30 @@ async function findParking(lat, lon) {
       }
     }
     list.sort((a, b) => a.dist - b.dist);
+
     markers.clearLayers();
     map.setView([lastLat, lastLon], 14);
     L.circleMarker([lastLat, lastLon]).addTo(markers);
 
     if (list.length === 0) {
       result.innerHTML = "";
-      setState(result, "empty", "근처에 주차장이 없습니다.");
+      if (items.length > 0) {
+        setState(result, "empty", "주차장 " + items.length + "건을 받았지만 좌표 정보가 없습니다(F12 콘솔 확인).");
+      } else {
+        setState(result, "empty", "근처에 주차장이 없습니다.");
+      }
       return;
     }
-    // 4. 화면에 넣기: setState(result, "done", "") 뒤 값을 result에 넣습니다(HTML로 넣을 때는 escapeHTML).
+
+    // 4. 화면에 최대 3개 넣기
     setState(result, "done", "");
     let html = "<ul>";
     let count = 0;
     for (const entry of list) {
       if (count === 3) break;
       const p = entry.item;
-      const name = p.prkplceNm || "이름 없음";
-      const address = p.rdnmadr || p.lnmadr || "주소 없음";
+      const name = p.prkplceNm || p.parkNm || "이름 없음";
+      const address = p.rdnmadr || p.lnmadr || p.adres || "주소 없음";
       const distance = " (" + entry.dist + "m)";
 
       L.marker([entry.lat, entry.lon]).addTo(markers).bindPopup(escapeHTML(name));
