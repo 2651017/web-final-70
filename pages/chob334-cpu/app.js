@@ -11,9 +11,9 @@ const markers = L.layerGroup().addTo(map);
 
 async function findNearby(lat, lon) {
   const result = document.getElementById("result");
-  const key = getKey("GEOAPIFY_KEY");
+  const key = getKey("Parking_KEY");
   if (key === "") {
-    setState(result, "error", "이 폴더의 keys.js에 GEOAPIFY_KEY가 없습니다");
+    setState(result, "error", "이 폴더의 keys.js에 Parking_KEY가 없습니다");
     return;
   }
   setState(result, "loading", "근처 주차장 검색중...");
@@ -60,9 +60,9 @@ async function findNearby(lat, lon) {
 
 async function searchPlace(text) {
   const result = document.getElementById("result");
-  const key = getKey("GEOAPIFY_KEY");
+  const key = getKey("Parking_KEY");
   if (key === "") {
-    setState(result, "error", "이 폴더의 keys.js에 GEOAPIFY_KEY가 없습니다");
+    setState(result, "error", "이 폴더의 keys.js에 Parking_KEY가 없습니다");
     return;
   }
   if (text === "") {
