@@ -16,48 +16,31 @@
 
     <section>
       <h2>출처와 라이선스</h2>
-      <!-- 쓸 것: TMDB 고지 문구(#1 푸터의 문구)와 TMDB 주소(https://www.themoviedb.org),
-           KOBIS(영화진흥위원회 영화관입장권 통합전산망)의 이름과 주소,
-           내 플러스원 API와 PR로 받은 동료 페이지 API의 이름, 제공기관, 이용 조건(라이선스),
-           포스터나 표지, 사진을 어느 API의 이미지 주소로 불러오는지 -->
-           <footer>
-        <p>이 사이트는 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다.
-            This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-        <ul>
-        <li>영화 정보 및 포스터 이미지: TMDB (https://www.themoviedb.org / 이미지: https://image.tmdb.org, 비상업적 교육용 이용)</li>
-        <li>박스오피스 데이터: 영화진흥위원회 영화관입장권통합전산망(KOBIS, https://www.kobis.or.kr, 기준일 2026-12-07)</li>
-        <li>내 플러스원(자리요) 주차장·위치 데이터: Geoapify Places API &amp; Geocoding API (https://www.geoapify.com, 무료 플랜/교육용)</li>
-        <li>내 플러스원(자리요) 지도: Google Maps 타일, Leaflet (https://leafletjs.com)</li>
-
-        </ul>
-    </footer>
+      <p>이 사이트는 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다.</p>
+      <p>포스터와 영화 정보: TMDB (https://www.themoviedb.org / 이미지: https://image.tmdb.org, 비상업적 교육용 이용)</p>
+      <p>박스오피스 데이터: 영화진흥위원회 영화관입장권통합전산망(KOBIS) (https://www.kobis.or.kr, 기준일 2026-12-07)</p>
+      <p>주변 주차장 및 위치 데이터: Geoapify Places API &amp; Geocoding API - Geoapify (https://www.geoapify.com, 무료 플랜·교육용)</p>
+      <p>지도 타일 및 라이브러리: Google Maps 타일, Leaflet (https://leafletjs.com)</p>
     </section>
 
     <section>
       <h2>키 관리 방법</h2>
-      <ul>
-        <li>API 키는 <code>keys.js</code>에 적어 저장소에 함께 올리므로 공개되며, 플러스원 페이지의 키는 각 폴더의 <code>keys.js</code>에 있습니다.</li>
-        <li>브라우저가 직접 호출하는 키는 배포 사이트에서 보이기 때문에 결제 정보가 연결된 키, 비밀번호, 토큰은 넣지 않고 무료 교육용 키만 사용합니다(학기 종료 후 재발급 권장).</li>
-        <li>실서비스라면 키를 브라우저에 보내지 않고 백엔드 서버나 서버리스 함수가 보관한 채 대신 호출합니다.</li>
-      </ul>
+      <p>API 키는 keys.js에 적어 저장소에 함께 올리므로 공개되며, 플러스원 페이지의 키는 각 폴더의 keys.js에 있습니다.</p>
+      <p>브라우저가 부르는 키는 배포 사이트에서 보이므로 무료 교육용 키만 사용하며, 결제 정보가 연결된 키나 비밀번호·토큰은 넣지 않습니다.</p>
+      <p>실서비스라면 키를 브라우저에 보내지 않고 백엔드 서버나 서버리스 함수가 보관한 채 대신 호출합니다.</p>
     </section>
 
     <section>
       <h2>입력값의 행방</h2>
-      <ul>
-        <li>영화 검색어는 TMDB 요청 주소에 담겨 TMDB로만 전송되며 이 사이트에는 저장되지 않습니다.</li>
-        <li>박스오피스는 별도의 사용자 입력 없이 기준일(어제 날짜)만 KOBIS로 보냅니다.</li>
-        <li>내 플러스원(자리요)에 입력한 지역 이름과 현재 위치 좌표는 좌표 변환 및 주변 주차장 조회를 위해 Geoapify로만 전송되며 저장되지 않습니다.</li>
-
-      </ul>
+      <p>보드 페이지의 검색어 - 검색을 위해 TMDB에 전송되며, 이외의 곳에는 사용 및 저장되지 않습니다.</p>
+      <p>어제의 날짜 - 박스오피스 표시를 위해 KOBIS에 어제의 날짜만 전송합니다.</p>
+      <p>플러스원(자리요) 페이지의 검색어와 현재 위치 - 주변 주차장 조회를 위해 Geoapify에 전송되며, 이외의 곳에는 사용 및 저장되지 않습니다.</p>
     </section>
 
     <section>
       <h2>저장값 지우는 법</h2>
-      <ul>
-        <li>찜 목록은 이 브라우저의 <code>localStorage</code>(<code>final-liked</code>)에만 저장되며, 보드 페이지의 <strong>찜 모두 지우기</strong> 버튼이나 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.</li>
-
-      </ul>
+      <p>보드 페이지는 영화 찜을 기록하기 위해 이 브라우저의 로컬 저장소만 사용하며, 정보는 이 기기에서 벗어나지 않습니다.</p>
+      <p>저장된 찜 목록은 보드 페이지의 '찜 모두 지우기' 버튼이나 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.</p>
     </section>
   </main>
 
