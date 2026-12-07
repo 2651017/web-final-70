@@ -11,6 +11,27 @@ const markers = L.layerGroup().addTo(map);
 
 let lastLat = null;
 let lastLon = null;
+let lastPlaceText = "";
+
+// 다양한 공공데이터 JSON 구조에서 주차장 배열 추출
+function extractParkingItems(data) {
+  const candidates = [
+    data && data.response && data.response.body && data.response.body.items && data.response.body.items.item,
+    data && data.response && data.response.body && data.response.body.items,
+    data && data.getPakpList1 && data.getPakpList1.body && data.getPakpList1.body.items && data.getPakpList1.body.items.item,
+    data && data.getPakpList1 && data.getPakpList1.body && data.getPakpList1.body.items,
+    data && data.body && data.body.items && data.body.items.item,
+    data && data.body && data.body.items,
+    data && data.items,
+    data && data.data
+  ];
+
+  for (const c of candidates) {
+    if (Array.isArray(c) && c.length > 0) return c;
+    if (c && typeof c === "object" && !Array.isArray(c)) return [c];
+  }
+  return [];
+}
 
 async function findParking(lat, lon) {
   const result = document.getElementById("result");
@@ -30,31 +51,22 @@ async function findParking(lat, lon) {
     const url =
       "https://apis.data.go.kr/6300000/GetPakpListService1/getPakpList1?serviceKey=" +
       key +
-      "&pageNo=1&numOfRows=500&type=json";
+      "&pageNo=1&numOfRows=100&type=json";
 
     // 2. 불러오기
     const data = await fetchJSON(url);
     console.log("주차장 API 응답:", data);
 
-    // API가 오류 코드(header.resultCode !== "00")를 반환했는지 확인
-    const header = data.response && data.response.header;
-    if (header && header.resultCode && header.resultCode !== "00") {
-      result.innerHTML = "";
-      setState(result, "error", "API 오류: " + (header.resultMsg || header.resultCode));
-      return;
-    }
-
     // 3. 응답 경로 찾기 및 거리 계산
-    const body = (data.response && data.response.body) || data.body || data;
-    const rawItems = (body && body.items && (body.items.item || body.items)) || body.item || [];
-    const items = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
-    console.log("추출된 주차장 목록:", items);
-
+    const items = extractParkingItems(data);
     const list = [];
+
     for (const p of items) {
-      if (onlyFree && p.parkingchrgeInfo !== "무료") continue;
-      const pLat = Number(p.latitude || p.lat || p.la || p.ypos || p.yPos);
-      const pLon = Number(p.longitude || p.lot || p.lon || p.lo || p.xpos || p.xPos);
+      const charge = p.parkingchrgeInfo || p.chrgeInfo || "";
+      if (onlyFree && charge !== "무료") continue;
+
+      const pLat = Number(p.latitude || p.lat || p.la || p.wgs84Lat || p.ypos);
+      const pLon = Number(p.longitude || p.lot || p.lon || p.lo || p.wgs84Lon || p.xpos);
       if (pLat > 0 && pLon > 0) {
         const dy = (pLat - lastLat) * 111000;
         const dx = (pLon - lastLon) * 89400;
@@ -68,30 +80,83 @@ async function findParking(lat, lon) {
     map.setView([lastLat, lastLon], 14);
     L.circleMarker([lastLat, lastLon]).addTo(markers);
 
-    if (list.length === 0) {
+    // API에서 0건이 온 경우 원인 확인용 안내 표시
+    if (items.length === 0) {
       result.innerHTML = "";
-      if (items.length > 0) {
-        setState(result, "empty", "주차장 " + items.length + "건을 받았지만 좌표 정보가 없습니다(F12 콘솔 확인).");
-      } else {
-        setState(result, "empty", "근처에 주차장이 없습니다.");
-      }
+      setState(result, "empty", "API에서 받은 주차장 데이터가 0건입니다. 응답: " + JSON.stringify(data).slice(0, 140));
       return;
     }
 
-    // 4. 화면에 최대 3개 넣기
+    // 4-A. 좌표가 있는 주차장이 있는 경우: 거리순 최대 3개 표시
+    if (list.length > 0) {
+      setState(result, "done", "");
+      let html = "<ul>";
+      let count = 0;
+      for (const entry of list) {
+        if (count === 3) break;
+        const p = entry.item;
+        const name = p.prkplceNm || p.parkNm || p.parkingNm || "이름 없음";
+        const address = p.rdnmadr || p.lnmadr || p.adres || p.addr || "주소 없음";
+        const distance = " (" + entry.dist + "m)";
+
+        L.marker([entry.lat, entry.lon]).addTo(markers).bindPopup(escapeHTML(name));
+        html += "<li><b>" + escapeHTML(name) + "</b>" + distance + "<br>" + escapeHTML(address) + "</li>";
+        count = count + 1;
+      }
+      html += "</ul>";
+      result.innerHTML = html;
+      return;
+    }
+
+    // 4-B. API 데이터에 좌표 필드가 없는 경우: 주소로 위치 찾아 최대 3개 표시
+    const matched = [];
+    for (const p of items) {
+      const charge = p.parkingchrgeInfo || p.chrgeInfo || "";
+      if (onlyFree && charge !== "무료") continue;
+      const name = p.prkplceNm || p.parkNm || p.parkingNm || "";
+      const address = p.rdnmadr || p.lnmadr || p.adres || p.addr || "";
+      if (lastPlaceText !== "" && (address.includes(lastPlaceText) || name.includes(lastPlaceText))) {
+        matched.push(p);
+      }
+    }
+
+    const targets = matched.length > 0 ? matched : items;
+    const geocoded = [];
+    for (const p of targets) {
+      if (geocoded.length === 3) break;
+      const address = p.rdnmadr || p.lnmadr || p.adres || p.addr || "";
+      if (address === "") continue;
+      const geoUrl =
+        "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+        encodeURIComponent(address);
+      const geoData = await fetchJSON(geoUrl);
+      if (geoData.length > 0) {
+        const gLat = Number(geoData[0].lat);
+        const gLon = Number(geoData[0].lon);
+        const dy = (gLat - lastLat) * 111000;
+        const dx = (gLon - lastLon) * 89400;
+        const dist = Math.round(Math.sqrt(dx * dx + dy * dy));
+        geocoded.push({ item: p, dist: dist, lat: gLat, lon: gLon });
+      }
+    }
+    geocoded.sort((a, b) => a.dist - b.dist);
+
+    if (geocoded.length === 0) {
+      result.innerHTML = "";
+      setState(result, "empty", "주변 주차장 주소를 지도 좌표로 찾지 못했습니다.");
+      return;
+    }
+
     setState(result, "done", "");
     let html = "<ul>";
-    let count = 0;
-    for (const entry of list) {
-      if (count === 3) break;
+    for (const entry of geocoded) {
       const p = entry.item;
-      const name = p.prkplceNm || p.parkNm || "이름 없음";
-      const address = p.rdnmadr || p.lnmadr || p.adres || "주소 없음";
+      const name = p.prkplceNm || p.parkNm || p.parkingNm || "이름 없음";
+      const address = p.rdnmadr || p.lnmadr || p.adres || p.addr || "주소 없음";
       const distance = " (" + entry.dist + "m)";
 
       L.marker([entry.lat, entry.lon]).addTo(markers).bindPopup(escapeHTML(name));
       html += "<li><b>" + escapeHTML(name) + "</b>" + distance + "<br>" + escapeHTML(address) + "</li>";
-      count = count + 1;
     }
     html += "</ul>";
     result.innerHTML = html;
@@ -109,6 +174,7 @@ async function searchPlace(text) {
     return;
   }
 
+  lastPlaceText = text;
   setState(result, "loading", "지역을 찾는 중입니다.");
   try {
     const url =
@@ -129,6 +195,7 @@ async function searchPlace(text) {
 
 document.getElementById("locBtn").addEventListener("click", () => {
   const result = document.getElementById("result");
+  lastPlaceText = "";
   setState(result, "loading", "내 위치 확인 중...");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
