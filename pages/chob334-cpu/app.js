@@ -1,5 +1,5 @@
 /* 페이지: 자리요(pages/chob334-cpu/index.html)   만든 사람: 김경빈(chob334-cpu)
-   맡은 기능: 플러스원 페이지(쓰는 API: Geoapify Places & Geocoding API, GEOAPIFY_KEY)
+   맡은 기능: 플러스원 페이지(쓰는 API: Geoapify Places & Geocoding API,   PARKING_KEY)
    수업 밖 문법: 없음
    생성형 AI 사용 기록: 있음(내 사이트 README.md의 생성형 AI 사용 내역에 기록) */
 
@@ -11,9 +11,9 @@ const markers = L.layerGroup().addTo(map);
 
 async function findNearby(lat, lon) {
   const result = document.getElementById("result");
-  const key = getKey("Parking_KEY");
+  const key = getKey("PARKING_KEY");
   if (key === "") {
-    setState(result, "error", "이 폴더의 keys.js에 Parking_KEY가 없습니다");
+    setState(result, "error", "이 폴더의 keys.js에 PARKING_KEY가 없습니다");
     return;
   }
   setState(result, "loading", "근처 주차장 검색중...");
@@ -60,9 +60,9 @@ async function findNearby(lat, lon) {
 
 async function searchPlace(text) {
   const result = document.getElementById("result");
-  const key = getKey("Parking_KEY");
+  const key = getKey("PARKING_KEY");
   if (key === "") {
-    setState(result, "error", "이 폴더의 keys.js에 Parking_KEY가 없습니다");
+    setState(result, "error", "이 폴더의 keys.js에 PARKING_KEY가 없습니다");
     return;
   }
   if (text === "") {
