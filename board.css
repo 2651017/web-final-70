@@ -49,3 +49,9 @@
   font-size: 0.85rem;
   font-weight: 700;
 }
+
+.like.liked {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #ef4444;
+}
