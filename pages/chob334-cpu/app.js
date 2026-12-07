@@ -21,8 +21,8 @@ async function findParking(lat, lon) {
     return;
   }
 
-  lastLat = lat;
-  lastLon = lon;
+  lastLat = Number(lat);
+  lastLon = Number(lon);
   const onlyFree = document.getElementById("only-free").checked;
 
   setState(result, "loading", "근처 주차장 검색중...");
@@ -34,25 +34,35 @@ async function findParking(lat, lon) {
       "&pageNo=1&numOfRows=500&type=json";
     // 2. 불러오기: const data = await fetchJSON(url);  (XML만 주는 API는 fetchXML(url, "item"))
     const data = await fetchJSON(url);
+    console.log("주차장 API 응답:", data);
+
+    const header = data.response && data.response.header;
+    if (header && header.resultCode && header.resultCode !== "00") {
+      result.innerHTML = "";
+      setState(result, "error", "API 오류: " + (header.resultMsg || header.resultCode));
+      return;
+    }
     // 3. 응답 경로 찾기: console.log(data)로 펼쳐 보며 화면에 쓸 값의 경로를 찾습니다(예: data.response.body.items.item).
     const body = data.response && data.response.body;
-    const items = (body && body.items && (body.items.item || body.items)) || [];
+    const rawItems = (body && body.items && (body.items.item || body.items)) || body.item || [];
+    const items = Array.isArray(rawItems) ? rawItems : rawItems ? [rawItems] : [];
+    console.log("추출된 주차장 목록:", items);
     const list = [];
     for (const p of items) {
       if (onlyFree && p.parkingchrgeInfo !== "무료") continue;
-      const pLat = p.latitude || p.lat;
-      const pLon = p.longitude || p.lot || p.lon;
-      if (pLat && pLon) {
-        const dy = (pLat - lat) * 111000;
-        const dx = (pLon - lon) * 89400;
+      const pLat = Number(p.latitude || p.lat || p.la || p.ypos || p.yPos);
+      const pLon = Number(p.longitude || p.lot || p.lon || p.lo || p.xpos || p.xPos);
+      if (pLat > 0 && pLon > 0) {
+        const dy = (pLat - lastLat) * 111000;
+        const dx = (pLon - lastLon) * 89400;
         const dist = Math.round(Math.sqrt(dx * dx + dy * dy));
         list.push({ item: p, dist: dist, lat: pLat, lon: pLon });
       }
     }
     list.sort((a, b) => a.dist - b.dist);
     markers.clearLayers();
-    map.setView([lat, lon], 14);
-    L.circleMarker([lat, lon]).addTo(markers);
+    map.setView([lastLat, lastLon], 14);
+    L.circleMarker([lastLat, lastLon]).addTo(markers);
 
     if (list.length === 0) {
       result.innerHTML = "";
