@@ -10,6 +10,9 @@ L.tileLayer("https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
 }).addTo(map);
 const markers = L.layerGroup().addTo(map);
 
+let lastLat = null;
+let lastLon = null;
+
 async function findParking(lat, lon) {
   const result = document.getElementById("result");
   const key = getKey("Parking_KEY");   // 내 폴더 keys.js의 키(내 API의 키 이름으로 바꿈. 대문자와 밑줄, _KEY로 끝냄)
@@ -17,6 +20,11 @@ async function findParking(lat, lon) {
     setState(result, "error", "이 폴더의 keys.js에 Parking_KEY가 없습니다");
     return;
   }
+
+  lastLat = lat;
+  lastLon = lon;
+  const onlyFree = document.getElementById("only-free").checked;
+
   setState(result, "loading", "근처 주차장 검색중...");
   try {
     // 1. 주소 조립
@@ -27,16 +35,32 @@ async function findParking(lat, lon) {
     // 2. 불러오기: const data = await fetchJSON(url);  (XML만 주는 API는 fetchXML(url, "item"))
     const data = await fetchJSON(url);
     // 3. 응답 경로 찾기: console.log(data)로 펼쳐 보며 화면에 쓸 값의 경로를 찾습니다(예: data.response.body.items.item).
+    const body = data.response && data.response.body;
+    const items = (body && body.items && (body.items.item || body.items)) || [];
+    const list = [];
+    for (const p of items) {
+      if (onlyFree && p.parkingchrgeInfo !== "무료") continue;
+      const pLat = p.latitude || p.lat;
+      const pLon = p.longitude || p.lot || p.lon;
+      if (pLat && pLon) {
+        const dy = (pLat - lat) * 111000;
+        const dx = (pLon - lon) * 89400;
+        const dist = Math.round(Math.sqrt(dx * dx + dy * dy));
+        list.push({ item: p, dist: dist, lat: pLat, lon: pLon });
+      }
+    }
+    list.sort((a, b) => a.dist - b.dist);
     markers.clearLayers();
     map.setView([lat, lon], 14);
     L.circleMarker([lat, lon]).addTo(markers);
+
     if (list.length === 0) {
       result.innerHTML = "";
       setState(result, "empty", "근처에 주차장이 없습니다.");
       return;
     }
     // 4. 화면에 넣기: setState(result, "done", "") 뒤 값을 result에 넣습니다(HTML로 넣을 때는 escapeHTML).
-setState(result, "done", "");
+    setState(result, "done", "");
     let html = "<ul>";
     let count = 0;
     for (const entry of list) {
@@ -46,7 +70,7 @@ setState(result, "done", "");
       const address = p.rdnmadr || p.lnmadr || "주소 없음";
       const distance = " (" + entry.dist + "m)";
 
-      L.marker([p.latitude, p.longitude]).addTo(markers).bindPopup(escapeHTML(name));
+      L.marker([entry.lat, entry.lon]).addTo(markers).bindPopup(escapeHTML(name));
       html += "<li><b>" + escapeHTML(name) + "</b>" + distance + "<br>" + escapeHTML(address) + "</li>";
       count = count + 1;
     }
