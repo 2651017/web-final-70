@@ -117,7 +117,8 @@ document.getElementById("locBtn").addEventListener("click", () => {
     },
     (err) => {
       setState(result, "error", "내 위치를 확인할 수 없습니다(" + err.message + ")");
-    }
+    },
+    { timeout: 7000, maximumAge: 60000 }
   );
 });
 
@@ -128,6 +129,12 @@ document.getElementById("searchBtn").addEventListener("click", () => {
 document.getElementById("place").addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   searchPlace(e.target.value.trim());
+});
+
+document.getElementById("only-free").addEventListener("change", () => {
+  if (lastLat !== null && lastLon !== null) {
+    findParking(lastLat, lastLon);
+  }
 });
 
 setState(document.getElementById("result"), "empty", "'내 위치로 찾기'를 누르거나 지역을 검색해 보세요.");
