@@ -42,7 +42,7 @@
 | yeirmkim | https://github.com/YeirmKim/web-final/pull/2 | o
 | imzero281 | https://github.com/imzero281/web-final/pull/4 | o
 | hywoo325 | https://github.com/hywoo325/web-final/pull/3 | o
-| faraaaway | https://github.com/faraaaway/web-final/pull/5 |
+| faraaaway | https://github.com/faraaaway/web-final/pull/5 | o
 | 2651017 | https://github.com/2651017/web-final/pull/2 |
 
 받은 PR(인바운드: 내 사이트 메뉴에 단 동료 페이지)
