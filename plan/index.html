@@ -15,7 +15,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- TODO 기획서 0: title의 "내 사이트 이름"을 내 사이트 이름으로 바꾸기 -->
   <title>기획서 : 자리요</title>
   <style>
     /* 기획서 양식 스타일 : 12주차 4차시 27장 예시와 같은 모양. 바꿔도 됩니다 */
@@ -85,24 +84,28 @@
     </section>
 
     <section id="s3" class="wide">
-      <!-- TODO 기획서 3: 플러스원 페이지 이름, 한 줄 소개, 쓰는 API 표 -->
-      <h2>3. 플러스원 페이지 : <span>플러스 원 자리요</span></h2>
-      <p><span>주차 자리를 찾을 수 있는 페이지</span></p>
+      <h2>3. 플러스원 페이지 : <span>자리요-대전광역시 주차장 찾기</span></h2>
+      <p><span>내 위치나 검색한 장소 주변의 가까운 주차장 최대 3곳을 지도와 주소로 안내하는 페이지</span></p>
       <div class="tbl">
         <table>
           <thead>
             <tr><th scope="col">API</th><th scope="col">제공기관</th><th scope="col">대표 요청 주소</th><th scope="col">키 이름</th><th scope="col">키 발급 상태</th></tr>
           </thead>
           <tbody>
-          <!-- TODO 기획서 3: API 한 개 = tr 한 줄. 두 개 이상이면 이 tr을 복사해 늘림 -->
-          <!-- 대표 요청 주소의 키 자리는 대문자 KEY. 키 발급 상태는 받음, 신청함(승인 대기), 필요 없음(키 없는 보조 API) 중 하나 -->
-          <tr>
-            <td><span>전국주차장정보표준데이터</span></td>
-            <td><span>국토교통부</span></td>
-            <td><code><span>https://api.odcloud.kr/api/15071603/v1/uddi:...KEY...</span></code></td>
-            <td><code><span>PARKING_KEY</span></code></td
-            <td><span>받음 / 승인 상태</span></td>
-          </tr>
+         <tr>
+              <td><span>Geoapify Places API</span></td>
+              <td><span>Geoapify</span></td>
+              <td><code><span>https://api.geoapify.com/v2/places?categories=parking&filter=circle:경도,위도,3000&limit=3&lang=ko&apiKey=KEY</span></code></td>
+              <td><code><span>PARKING_KEY</span></code></td>
+              <td><span>받음</span></td>
+            </tr>
+            <tr>
+              <td><span>Geoapify Geocoding API</span></td>
+              <td><span>Geoapify</span></td>
+              <td><code><span>https://api.geoapify.com/v1/geocode/search?text=지역이름&limit=1&lang=ko&apiKey=KEY</span></code></td>
+              <td><code><span>PARKING_KEY</span></code></td>
+              <td><span>받음</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -110,54 +113,48 @@
 
     <section id="s4">
       <h2>4. 주소창 호출 결과</h2>
-      <!-- TODO 기획서 4: 주소창에서 대표 요청 주소를 부른 화면을 캡처해 plan 폴더에 call.png로 저장 -->
       <figure>
         <div class="shot">
-          <!-- TODO 기획서 4: 주소 줄에는 내가 부른 주소를 쓰되 키 자리는 KEY -->
-          <div class="bar"><span class="todo">TODO 부른 주소(키 자리는 KEY)</span></div>
+          <div class="bar">https://api.geoapify.com/v2/places?categories=parking&amp;filter=circle:127.3845,36.3504,3000&amp;bias=proximity:127.3845,36.3504&amp;limit=3&amp;lang=ko&amp;apiKey=KEY</div>
           <img src="call.png" alt="주소창 호출 결과">
         </div>
-        <figcaption>call.png : <span class="todo">TODO 응답에서 무엇이 보이는지 한 줄(예: COOKRCP01.row에 레시피 5건)</span></figcaption>
+        <figcaption>call.png : Geoapify Places API 응답에서 주차장 3곳의 좌표와 주소가 보임</figcaption>
       </figure>
-      <!-- TODO 기획서 4: 안내문 9.5절 카탈로그 밖 API를 쓸 때만 아래 figure를 남기고 console.png를 넣음. 카탈로그 안 API만 쓰면 아래 figure를 통째로 지움 -->
       <figure>
         <img src="console.png" alt="콘솔 fetch 성공 화면">
-        <figcaption>console.png : <span class="todo">TODO 카탈로그 밖 API일 때만, 개발자 도구 Console에서 fetch로 부른 응답이 빨간 오류 없이 보이는 화면</span></figcaption>
+        <figcaption>console.png : 개발자 도구 Console에서 fetch로 Geoapify 응답 JSON을 빨간 오류 없이 불러온 화면</figcaption>
       </figure>
     </section>
 
     <section id="s5">
       <h2>5. 화면 스케치</h2>
-      <!-- TODO 기획서 5: 보드와 플러스원 페이지 스케치 2장(손그림 사진도 됨). jpg가 아니면 src의 확장자를 바꿈 -->
       <div class="sk">
         <figure>
           <img src="sketch-board.jpg" alt="보드 화면 스케치">
-          <figcaption>보드 : <span class="todo">TODO 한 줄 설명</span></figcaption>
+          <figcaption>보드 : 상단 검색창과 정렬 선택 아래에 영화 포스터, 평점 배지, 개봉 연도, 찜(♥) 버튼을 카드 격자로 배치한 화면</figcaption>
         </figure>
         <figure>
           <img src="sketch-plusone.jpg" alt="플러스원 페이지 스케치">
-          <figcaption>플러스원 페이지 : <span class="todo">TODO 한 줄 설명</span></figcaption>
+          <figcaption>플러스원 페이지 : 내 위치나 검색한 장소 주변의 가까운 주차장 최대 3곳을 지도와 주소로 안내하는 화면</figcaption>
         </figure>
       </div>
     </section>
 
     <section id="s6">
       <h2>6. 퍼뜨릴 계획과 받고 싶은 페이지</h2>
-      <!-- TODO 기획서 6: 내 플러스원을 누구에게 보낼지, 왜 쓸모 있는지, 받고 싶은 페이지 아이디어 -->
       <ul>
-        <li>누구에게 : <span class="todo">TODO 예: 영화 모임을 하는 동료</span></li>
-        <li>왜 쓸모 : <span class="todo">TODO 예: 영화 고르고 간식까지 한 사이트에서</span></li>
-        <li>받고 싶은 페이지 : <span class="todo">TODO 예: 원작 도서 찾기</span></li>
+        <li>누구에게 : 영화관에 자차로 방문하거나 약속 장소 주변 주차 공간을 미리 찾고 싶은 동료</li>
+        <li>왜 쓸모 : 영화관이나 약속 장소 주변의 주차장을 미리 확인해 주차 공간을 찾는 시간을 줄일 수 있음</li>
+        <li>받고 싶은 페이지 : 근처 영화관 조회 페이지 또는 주차장 요금과 운영 시간을 비교해 볼 수 있는 페이지</li>
       </ul>
     </section>
 
     <section id="s7">
       <h2>7. 13~15주차 일정과 위험, 대안</h2>
-      <!-- TODO 기획서 7: 주차별 할 일과, 실제로 일어날 수 있는 일 ⇒ 그때 할 행동(예: 정보나루 승인이 늦으면 식약처 레시피로 바꾼다) -->
       <ul>
-        <li>일정 : <span class="todo">TODO 13주차 ... / 14주차 ... / 15주차 ...</span></li>
-        <li><span class="todo">TODO 위험 1 ⇒ 그때 할 행동</span></li>
-        <li><span class="todo">TODO 위험 2 ⇒ 그때 할 행동</span></li>
+        <li>일정 : 13주차 기획서 작성 및 보드·상세·박스오피스 기본 기능 구현 / 14주차 플러스원(자리요) 지도·주차장 API 연동 및 PR 교환·Merge / 15주차 고지 페이지 정리, 전체 반응형·오류 점검 및 최종 제출</li>
+        <li>공공데이터 주차장 API의 좌표 누락이나 승인 지연으로 지도 표시가 어려울 경우 ⇒ 좌표와 거리를 함께 반환하는 Geoapify Places·Geocoding API로 전환해 안정적으로 구현한다</li>
+        <li>PC 환경이나 브라우저 위치 권한 거부로 '내 위치로 찾기'가 동작하지 않을 경우 ⇒ 지역·장소명 직접 검색 기능과 안내 문구를 함께 제공해 대안으로 조회할 수 있게 한다</li>
       </ul>
     </section>
   </div>
