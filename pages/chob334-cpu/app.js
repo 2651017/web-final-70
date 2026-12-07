@@ -77,7 +77,7 @@ async function searchPlace(text) {
       setState(result, "empty", "지역을 찾지 못했습니다.");
       return;
     }
-    findNearby(data[0].lat, data[0].lon);
+    findParking(data[0].lat, data[0].lon);
   } catch (err) {
     result.innerHTML = "";
     setState(result, "error", "불러오지 못했습니다(" + err.message + ")");
@@ -89,7 +89,7 @@ document.getElementById("locBtn").addEventListener("click", () => {
   setState(result, "loading", "내 위치 확인 중...");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      findNearby(pos.coords.latitude, pos.coords.longitude);
+      findParking(pos.coords.latitude, pos.coords.longitude);
     },
     (err) => {
       setState(result, "error", "내 위치를 확인할 수 없습니다(" + err.message + ")");
